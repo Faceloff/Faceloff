@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Своя игра</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Montserrat', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0e2a 0%, #1a1a4e 50%, #2d1b69 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(25, 25, 60, 0.7);
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(100, 50, 200, 0.3);
+            backdrop-filter: blur(3px);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .game-header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #7c4dff, #536dfe, #9575cd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(100, 50, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .control-bar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #7c4dff, #536dfe);
+            color: white;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(100, 50, 255, 0.4);
+        }
+
+        .control-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 18px rgba(100, 50, 255, 0.6);
+        }
+
+        .game-table {
+            background: rgba(30, 30, 70, 0.8);
+            border-radius: 30px;
+            padding: 15px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        .categories-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .category-card {
+            background: linear-gradient(135deg, #5e35b1, #3949ab);
+            padding: 18px 8px;
+            text-align: center;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+            box-shadow: 0 6px 0 #1a237e;
+            letter-spacing: 1px;
+        }
+
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+        }
+
+        .question-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .question-btn {
+            background: linear-gradient(135deg, #7e57c2, #5c6bc0);
+            padding: 20px 5px;
+            text-align: center;
+            border-radius: 18px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .question-btn:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, #9575cd, #7986cb);
+            box-shadow: 0 8px 18px rgba(100, 50, 255, 0.5);
+        }
+
+        .question-btn.answered {
+            background: linear-gradient(135deg, #4a3a7a, #3d3d7a);
+            opacity: 0.5;
+            cursor: default;
+            transform: none;
+        }
+
+        .players-panel {
+            background: rgba(30, 30, 70, 0.9);
+            border-radius: 30px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .players-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #b39ddb;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .players-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .player-card {
+            background: linear-gradient(135deg, #1a1a4e, #2a2a6e);
+            border-radius: 60px;
+            padding: 10px 20px;
+            min-width: 140px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid #5e35b1;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .player-card.active {
+            background: linear-gradient(135deg, #5e35b1, #3949ab);
+            border: 2px solid #7c4dff;
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(100, 50, 255, 0.4);
+        }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 1rem;
+            color: #b39ddb;
+        }
+
+        .player-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #7c4dff;
+        }
+
+        .player-controls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .score-btn {
+            background: #5e35b1;
+            border: none;
+            border-radius: 30px;
+            padding: 4px 12px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .delete-player {
+            background: #c62828;
+            border: none;
+            border-radius: 30px;
+            padding: 4px 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.7rem;
+            margin-left: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(20, 15, 45, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a4e, #2a1a5e);
+            border-radius: 50px;
+            padding: 40px;
+            max-width: 700px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(100, 50, 255, 0.4);
+            border: 3px solid #7c4dff;
+        }
+
+        .modal-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #7c4dff;
+        }
+
+        .modal-question {
+            font-size: 1.4rem;
+            margin: 20px 0;
+            color: #b39ddb;
+        }
+
+        .modal-answer {
+            font-size: 1.3rem;
+            margin: 20px 0;
+            color: #9575cd;
+            display: none;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 250px;
+            margin: 15px 0;
+            border-radius: 20px;
+            display: none;
+            border: 2px solid #7c4dff;
+        }
+
+        .music-player {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(100, 50, 200, 0.3);
+            border-radius: 60px;
+        }
+
+        .music-icon {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 10px #7c4dff);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .modal-btn.show {
+            background: #5e35b1;
+            color: white;
+        }
+
+        .modal-btn.correct {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .modal-btn.wrong {
+            background: #c62828;
+            color: white;
+        }
+
+        .modal-btn.close {
+            background: #3949ab;
+            color: white;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #5e35b1;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            animation: slideUp 0.3s ease;
+            z-index: 1100;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-players {
+            text-align: center;
+            color: #b39ddb;
+            padding: 30px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-header">
+        <h1>СВОЯ ИГРА</h1>
+    </div>
+
+    <div class="control-bar">
+        <button class="control-btn" id="resetGameBtn">Новая игра</button>
+        <button class="control-btn" id="addPlayerBtn">Создать команду</button>
+    </div>
+
+    <div class="game-table">
+        <div class="categories-row" id="categoriesRow"></div>
+        <div class="questions-grid" id="questionsGrid"></div>
+    </div>
+
+    <div class="players-panel">
+        <div class="players-title">КОМАНДЫ</div>
+        <div class="players-grid" id="playersGrid"></div>
+    </div>
+</div>
+
+<div id="questionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-value" id="modalValue"></div>
+        <div class="modal-question" id="modalQuestion"></div>
+        <img class="modal-image" id="modalImage" alt="Скриншот">
+        <div class="music-player" id="musicPlayer">
+            <span class="music-icon">🎵</span>
+            <audio id="audioPlayer" controls style="border-radius: 40px; background: #1a1a4e;"></audio>
+        </div>
+        <div class="modal-answer" id="modalAnswer"></div>
+        <div class="modal-buttons">
+            <button class="modal-btn show" id="showAnswerBtn">Показать ответ</button>
+            <button class="modal-btn correct" id="correctBtn" style="display:none;">Верно</button>
+            <button class="modal-btn wrong" id="wrongBtn" style="display:none;">Неверно</button>
+            <button class="modal-btn close" id="closeModalBtn">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const categories = [
+        "Описанне", "Деятели индустрии", "Шутеры", "Слогоны и цитаты", "Скриншоты", "Альтер", "Саундтреки"
+    ];
+
+    const questionsBank = {
+        "Описанне": {
+            100: { q: "Опишите одним словом Portal", a: "Головоломка" },
+            200: { q: "Что такое 'роуглайк'?", a: "Жанр с перманентной смертью" },
+            300: { q: "Кто создал The Witcher?", a: "CD Projekt Red" },
+            400: { q: "Назовите самую продаваемую игру", a: "Minecraft" },
+            500: { q: "Что означает 'GOTY'?", a: "Game of the Year" }
+        },
+        "Деятели индустрии": {
+            100: { q: "Основатель Nintendo", a: "Фусахиро Ямаути" },
+            200: { q: "Создатель Metal Gear", a: "Хидео Кодзима" },
+            300: { q: "Геймдизайнер Undertale", a: "Тоби Фокс" },
+            400: { q: "Разработчик DOOM", a: "Джон Ромеро" },
+            500: { q: "Кто придумал PlayStation?", a: "Кэн Кутараги" }
+        },
+        "Шутеры": {
+            100: { q: "Культовый шутер от id Software", a: "DOOM" },
+            200: { q: "Оружие в Half-Life от HECU", a: "MP5" },
+            300: { q: "Игра про солдат будущего с боевым костюмом", a: "Crysis" },
+            400: { q: "Главный герой BioShock", a: "Джек" },
+            500: { q: "Шутер с механикой 'перезарядка как в Gears of War'", a: "Gears of War" }
+        },
+        "Слогоны и цитаты": {
+            100: { q: "'War. War never changes' — это из какой игры?", a: "Fallout" },
+            200: { q: "'The cake is a lie' — откуда?", a: "Portal" },
+            300: { q: "'Kept you waiting, huh?' — чья фраза?", a: "Solid Snake" },
+            400: { q: "'What is a man? A miserable little pile of secrets!' — игра", a: "Castlevania: Symphony of the Night" },
+            500: { q: "'Would you kindly' — из какой игры?", a: "BioShock" }
+        },
+        "Скриншоты": {
+            100: { q: "Что изображено на скриншоте?", a: "Super Mario Bros" },
+            200: { q: "Узнайте игру по скриншоту", a: "The Legend of Zelda" },
+            300: { q: "Какая игра на скриншоте?", a: "Minecraft" },
+            400: { q: "Назовите игру", a: "Portal" },
+            500: { q: "Что за игра?", a: "Half-Life 2" }
+        },
+        "Альтер": {
+            100: { q: "Альтернативная история в игре Wolfenstein", a: "Победа нацистов" },
+            200: { q: "Альтернативный финал в Mass Effect 2", a: "Гибель команды" },
+            300: { q: "Игра с альтернативным СССР", a: "Atomic Heart" },
+            400: { q: "Мир, где люди живут под землёй", a: "Metro 2033" },
+            500: { q: "Альтернативная вселенная BioShock Infinite", a: "Колумбия" }
+        },
+        "Саундтреки": {
+            100: { q: "Узнайте мелодию", a: "Super Mario Bros" },
+            200: { q: "Из какой игры этот трек?", a: "The Legend of Zelda" },
+            300: { q: "Назовите игру по музыке", a: "Minecraft" },
+            400: { q: "Композитор The Elder Scrolls", a: "Джереми Соул" },
+            500: { q: "Саундтрек Hotline Miami", a: "Синтвейв" }
+        }
+    };
+
+    // Пустой массив игроков — создаются только через кнопку
+    let players = [];
+    let activePlayer = 0;
+    let answeredQuestions = new Set();
+    let currentCategory = null;
+    let currentValue = null;
+    let currentQuestionData = null;
+
+    function renderCategories() {
+        const container = document.getElementById('categoriesRow');
+        container.innerHTML = categories.map(cat => 
+            `<div class="category-card">${cat}</div>`
+        ).join('');
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questionsGrid');
+        container.innerHTML = '';
+        
+        for (let i = 0; i < categories.length; i++) {
+            const col = document.createElement('div');
+            col.className = 'question-col';
+            
+            const values = [100, 200, 300, 400, 500];
+            values.forEach(value => {
+                const qKey = `${categories[i]}_${value}`;
+                const isAnswered = answeredQuestions.has(qKey);
+                const btn = document.createElement('div');
+                btn.className = `question-btn ${isAnswered ? 'answered' : ''}`;
+                btn.textContent = value;
+                if (!isAnswered && questionsBank[categories[i]] && questionsBank[categories[i]][value]) {
+                    btn.onclick = () => openQuestion(categories[i], value);
+                }
+                col.appendChild(btn);
+            });
+            container.appendChild(col);
+        }
+    }
+
+    function renderPlayers() {
+        const container = document.getElementById('playersGrid');
+        
+        if (players.length === 0) {
+            container.innerHTML = '<div class="empty-players">Нет команд. Нажмите "Создать команду"</div>';
+            return;
+        }
+        
+        container.innerHTML = players.map((p, idx) => `
+            <div class="player-card ${idx === activePlayer ? 'active' : ''}" onclick="setActivePlayer(${idx})">
+                <div class="player-name">
+                    ${p.name}
+                    <button class="delete-player" onclick="event.stopPropagation(); deletePlayer(${idx})">✖</button>
+                </div>
+                <div class="player-score">${p.score}</div>
+                <div class="player-controls">
+                    <button class="score-btn" onclick="event.stopPropagation(); changeScore(${idx}, 100)">+100</button>
+                    <button class="score-btn" onclick="event.stopPropagation(); changeScore(${idx}, 200)">+200</button>
+                    <button class="score-btn" onclick="event.stopPropagation(); changeScore(${idx}, -100)">-100</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    window.setActivePlayer = function(idx) {
+        if (players.length === 0) return;
+        activePlayer = idx;
+        renderPlayers();
+    };
+
+    window.changeScore = function(idx, delta) {
+        if (players.length === 0) return;
+        // Убираем Math.max(0, ...) — теперь баллы могут уходить в минус
+        players[idx].score = players[idx].score + delta;
+        renderPlayers();
+        const sign = delta > 0 ? '+' : '';
+        showToast(`${players[idx].name}: ${sign}${delta} очков (всего: ${players[idx].score})`);
+    };
+
+    window.deletePlayer = function(idx) {
+        const name = players[idx].name;
+        players.splice(idx, 1);
+        
+        if (players.length === 0) {
+            activePlayer = 0;
+        } else if (activePlayer >= players.length) {
+            activePlayer = players.length - 1;
+        }
+        
+        renderPlayers();
+        showToast(`Команда "${name}" удалена`);
+    };
+
+    function openQuestion(category, value) {
+        if (!questionsBank[category] || !questionsBank[category][value]) {
+            showToast("Вопрос не найден");
+            return;
+        }
+        
+        if (players.length === 0) {
+            showToast("Сначала создайте команды!");
+            return;
+        }
+        
+        currentCategory = category;
+        currentValue = value;
+        currentQuestionData = questionsBank[category][value];
+        
+        document.getElementById('modalValue').textContent = `${value} очков`;
+        document.getElementById('modalQuestion').textContent = currentQuestionData.q;
+        document.getElementById('modalAnswer').textContent = currentQuestionData.a;
+        document.getElementById('modalAnswer').style.display = 'none';
+        
+        // Скрываем изображение и музыку
+        document.getElementById('modalImage').style.display = 'none';
+        document.getElementById('musicPlayer').style.display = 'none';
+        
+        // Показываем изображение для скриншотов (если есть)
+        if (category === "Скриншоты") {
+            const img = document.getElementById('modalImage');
+            // Заглушка для изображений (можно заменить на реальные URL)
+            const imageUrls = {
+                100: "https://via.placeholder.com/400x250/5e35b1/white?text=Super+Mario+Bros",
+                200: "https://via.placeholder.com/400x250/5e35b1/white?text=Zelda",
+                300: "https://via.placeholder.com/400x250/5e35b1/white?text=Minecraft",
+                400: "https://via.placeholder.com/400x250/5e35b1/white?text=Portal",
+                500: "https://via.placeholder.com/400x250/5e35b1/white?text=Half-Life+2"
+            };
+            img.src = imageUrls[value] || "https://via.placeholder.com/400x250/5e35b1/white?text=Игра";
+            img.style.display = 'block';
+        }
+        
+        // Показываем плеер для саундтреков
+        if (category === "Саундтреки") {
+            document.getElementById('musicPlayer').style.display = 'flex';
+        }
+        
+        document.querySelector('.modal-btn.show').style.display = 'inline-block';
+        document.querySelector('.modal-btn.correct').style.display = 'none';
+        document.querySelector('.modal-btn.wrong').style.display = 'none';
+        
+        document.getElementById('questionModal').style.display = 'flex';
+    }
+
+    function showAnswer() {
+        document.getElementById('modalAnswer').style.display = 'block';
+        document.querySelector('.modal-btn.show').style.display = 'none';
+        document.querySelector('.modal-btn.correct').style.display = 'inline-block';
+        document.querySelector('.modal-btn.wrong').style.display = 'inline-block';
+    }
+
+    function handleAnswer(isCorrect) {
+        const points = currentValue;
+        if (isCorrect) {
+            players[activePlayer].score += points;
+            showToast(`Верно! +${points} очков команде ${players[activePlayer].name} (всего: ${players[activePlayer].score})`);
+        } else {
+            players[activePlayer].score -= points;
+            showToast(`Неверно! -${points} очков команде ${players[activePlayer].name} (всего: ${players[activePlayer].score})`);
+            // Показываем правильный ответ
+            showToast(`Правильный ответ: ${currentQuestionData.a}`);
+        }
+        
+        const qKey = `${currentCategory}_${currentValue}`;
+        answeredQuestions.add(qKey);
+        
+        renderPlayers();
+        renderQuestions();
+        closeModal();
+    }
+
+    function closeModal() {
+        document.getElementById('questionModal').style.display = 'none';
+        // Останавливаем аудио
+        const audio = document.getElementById('audioPlayer');
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+        currentCategory = null;
+        currentValue = null;
+        currentQuestionData = null;
+    }
+
+    function resetGame() {
+        answeredQuestions.clear();
+        players = players.map(p => ({ ...p, score: 0 }));
+        activePlayer = 0;
+        renderPlayers();
+        renderQuestions();
+        showToast("Игра перезапущена. Все очки обнулены.");
+    }
+
+    function addPlayer() {
+        const name = prompt("Введите название команды:", `Команда ${players.length + 1}`);
+        if (name && name.trim()) {
+            players.push({ name: name.trim(), score: 0 });
+            if (players.length === 1) activePlayer = 0;
+            renderPlayers();
+            showToast(`Создана команда: ${name}`);
+        }
+    }
+
+    function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    document.getElementById('resetGameBtn').onclick = resetGame;
+    document.getElementById('addPlayerBtn').onclick = addPlayer;
+    document.getElementById('showAnswerBtn').onclick = showAnswer;
+    document.getElementById('correctBtn').onclick = () => handleAnswer(true);
+    document.getElementById('wrongBtn').onclick = () => handleAnswer(false);
+    document.getElementById('closeModalBtn').onclick = closeModal;
+
+    renderCategories();
+    renderQuestions();
+    renderPlayers();
+</script>
+</body>
+</html>
